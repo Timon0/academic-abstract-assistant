@@ -168,7 +168,7 @@ fixes → tick here → commit.
   footer, primary button with loading state, disabled when empty).
   *Tests:* component tests (typing updates counter, button disabled/loading, title edit commits on
   Enter/blur, Esc cancels, disabled options).
-- [ ] **M5 — Feedback panel UI.** Empty state, loading state, error state (with retry),
+- [x] **M5 — Feedback panel UI.** Empty state, loading state, error state (with retry),
   rejected/unparsed message, score ring (SVG), three filter tiles (toggle, active outline),
   accordion with numbered criteria, rating badges, expanded content (comment, or Expected/Current
   + "Suggested next step"); ARIA (`aria-expanded`, `aria-pressed`).

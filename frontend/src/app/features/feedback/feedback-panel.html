@@ -1,0 +1,97 @@
+@let request = store.request();
+@let fb = feedback();
+
+<div class="panel">
+  <div class="head">
+    <div>
+      <p class="eyebrow">AI review</p>
+      <h2 class="heading">Feedback</h2>
+    </div>
+    @if (fb?.kind === 'review') {
+      <app-score-ring [score]="score()" [met]="store.counts().met" [total]="total" />
+    }
+  </div>
+
+  @if (request.status === 'loading') {
+    <p class="notice notice--loading" data-testid="loading">
+      <span class="spinner" aria-hidden="true"></span>
+      Reviewing your abstract… this can take a few seconds.
+    </p>
+  }
+
+  @if (request.status === 'error') {
+    <div class="notice notice--error" data-testid="error">
+      <app-icon name="alert" [size]="16" />
+      <p class="notice__text">{{ request.message }}</p>
+      <button type="button" class="retry" [disabled]="!store.canCheck()" (click)="store.check()">
+        Try again
+      </button>
+    </div>
+  }
+
+  @if (fb && store.isOutdated() && request.status !== 'loading') {
+    <p class="notice notice--info" data-testid="outdated">
+      The abstract changed since this review. Check it again to update the feedback.
+    </p>
+  }
+
+  @if (!fb) {
+    @if (request.status === 'idle') {
+      <div class="empty" data-testid="empty">
+        <span class="empty__icon"><app-icon name="sparkle" [size]="20" /></span>
+        <p>
+          Paste your abstract on the left and click <strong>Check my abstract</strong> to get
+          feedback on seven criteria.
+        </p>
+      </div>
+    }
+  } @else {
+    @switch (fb.kind) {
+      @case ('review') {
+        <div class="tiles" role="group" aria-label="Filter criteria by rating">
+          @for (tile of tiles; track tile.rating) {
+            <button
+              type="button"
+              class="tile"
+              [class]="'tile--' + tile.rating"
+              [class.tile--active]="store.filter() === tile.rating"
+              [attr.aria-pressed]="store.filter() === tile.rating"
+              (click)="store.toggleFilter(tile.rating)"
+            >
+              <span class="tile__count">{{ store.counts()[tile.rating] }}</span>
+              <span class="tile__label">{{ tile.label }}</span>
+            </button>
+          }
+        </div>
+
+        <ul class="criteria" aria-label="Criteria">
+          @for (c of store.visibleCriteria(); track c.id; let i = $index) {
+            <li>
+              <app-criterion-item
+                [criterion]="c"
+                [position]="i + 1"
+                [expanded]="expanded().has(c.id)"
+                (toggled)="toggle(c.id)"
+              />
+            </li>
+          } @empty {
+            <li class="none">No criteria with this rating.</li>
+          }
+        </ul>
+      }
+      @case ('rejected') {
+        <div class="message" data-testid="rejected">
+          <h3 class="message__title">No feedback possible</h3>
+          <p class="message__text">{{ fb.message }}</p>
+        </div>
+      }
+      @case ('unparsed') {
+        <div class="message" data-testid="unparsed">
+          <h3 class="message__title">The feedback could not be structured</h3>
+          <p class="message__hint">Here is the answer as received:</p>
+          <p class="message__text message__text--raw">{{ fb.raw }}</p>
+        </div>
+      }
+    }
+  }
+</div>

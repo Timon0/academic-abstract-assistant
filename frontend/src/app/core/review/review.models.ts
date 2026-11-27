@@ -59,3 +59,10 @@ export type ParsedFeedback =
   | { readonly kind: 'rejected'; readonly message: string }
   /** The answer had some structure but could not be parsed completely. */
   | { readonly kind: 'unparsed'; readonly raw: string };
+
+/** UI labels for ratings, as in the design. */
+export const RATING_LABELS: Readonly<Record<Rating, string>> = {
+  met: 'Met',
+  almost: 'Almost there',
+  not: 'Needs work',
+};

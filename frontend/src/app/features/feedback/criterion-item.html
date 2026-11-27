@@ -1,0 +1,42 @@
+@let c = criterion();
+<h3 class="heading">
+  <button
+    type="button"
+    class="toggle"
+    [id]="buttonId()"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="expanded() ? panelId() : null"
+    (click)="toggled.emit()"
+  >
+    <span class="number" aria-hidden="true">{{ number() }}</span>
+    <span class="name">{{ c.name }}</span>
+    <span class="badge" [class]="'badge--' + c.rating">{{ ratingLabel() }}</span>
+    <app-icon class="chevron" name="chevronDown" [size]="16" />
+  </button>
+</h3>
+
+@if (expanded()) {
+  <div class="details" [id]="panelId()" [attr.aria-labelledby]="buttonId()">
+    @if (!hasDetails()) {
+      <p class="text muted">No details were given for this criterion.</p>
+    }
+    @if (c.comment) {
+      <p class="text">{{ c.comment }}</p>
+    }
+    @if (c.current) {
+      <p class="text"><span class="label">Current:</span> {{ c.current }}</p>
+    }
+    @if (c.expected) {
+      <p class="text muted"><span class="label">Expected:</span> {{ c.expected }}</p>
+    }
+    @if (c.nextStep) {
+      <div class="next-step">
+        <p class="next-step__title">
+          <app-icon name="sparkle" [size]="12" />
+          Suggested next step
+        </p>
+        <p class="text">{{ c.nextStep }}</p>
+      </div>
+    }
+  </div>
+}
