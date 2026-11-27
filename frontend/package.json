@@ -8,11 +8,12 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false && npm run test:node",
     "lint": "ng lint",
-    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p e2e/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:watch": "ng test",
-    "test:node": "node --test proxy.conf.test.mjs"
+    "test:node": "node --test proxy.conf.test.mjs",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@12.2.3",
@@ -31,6 +32,8 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.19.4",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "jsdom": "^31.0.0",

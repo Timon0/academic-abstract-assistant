@@ -176,7 +176,7 @@ fixes → tick here → commit.
 - [x] **M6 — Export.** Export downloads a Markdown report (title, abstract, word count, score,
   criteria) — disabled until there is a review.
   *Tests:* markdown builder unit tests; component test that export triggers a download.
-- [ ] **M7 — Playwright end-to-end.** `@playwright/test`, dev server via `webServer`, Gemini
+- [x] **M7 — Playwright end-to-end.** `@playwright/test`, dev server via `webServer`, Gemini
   intercepted with `page.route('**/api/gemini/**')` returning a sample answer → asserts tiles,
   filter, accordion, persistence after reload, error path. Optional live test runs only when
   `GEMINI_LIVE=1`.
