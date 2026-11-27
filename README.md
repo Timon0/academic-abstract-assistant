@@ -34,7 +34,7 @@ Requirements: Node.js 24, npm.
 ```powershell
 cd frontend
 npm ci
-$env:GEMINI_API_KEY = "<your key>"
+export GEMINI_API_KEY="Your key"
 npm start
 ```
 
