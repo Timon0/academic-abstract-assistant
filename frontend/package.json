@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:watch": "ng test",
-    "test:node": "node --test proxy.conf.test.mjs",
+    "test:node": "node --test proxy.conf.test.mjs netlify/lib/gemini-proxy.test.mjs",
     "e2e": "playwright test",
     "test:coverage": "ng test --watch=false --coverage"
   },

@@ -193,6 +193,14 @@ fixes → tick here → commit.
   *Tests:* `podman compose up --build`, curl through Caddy, Playwright suite against
   `http://localhost:8080` (`BASE_URL`).
 
+- [x] **M9 — Netlify deployment (continuous).** `netlify.toml` (base `frontend`, build, SPA
+  fallback, security headers), Gemini proxy as an edge function (`netlify/edge-functions`, logic
+  in `netlify/lib/gemini-proxy.mjs`, same rules as dev proxy/nginx, rate limit 10 per IP and domain per fixed 60 s window,
+  35 s upstream timeout);
+  auto-deploy on push via Netlify's GitHub integration (one-time UI setup, see README).
+  *Tests:* node:test for the proxy logic; `netlify build --offline` and `netlify serve` with the
+  Playwright suite (`BASE_URL=http://localhost:8888`).
+
 ## 5. Testing strategy (summary)
 
 | Layer | Tool | What |

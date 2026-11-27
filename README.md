@@ -23,8 +23,9 @@ to Google:
 |---|---|---|
 | Development | Angular dev server | [frontend/proxy.conf.mjs](frontend/proxy.conf.mjs) |
 | Podman | nginx in the app image (behind Caddy) | [frontend/nginx/default.conf.template](frontend/nginx/default.conf.template) |
+| Netlify | Edge function | [frontend/netlify/lib/gemini-proxy.mjs](frontend/netlify/lib/gemini-proxy.mjs) |
 
-Both only forward same-origin JSON `POST`s to that one endpoint and strip cookies and other
+All of them only forward same-origin JSON `POST`s to that one endpoint and strip cookies and other
 browser headers. The key is never written to the repository or baked into the image.
 
 ## Development
@@ -95,6 +96,37 @@ Check a running deployment (app served, Gemini proxy rules, rate limit):
 node smoke-test.mjs http://localhost:8080
 ```
 
+## Deployment on Netlify (redeploys on every push)
+
+[netlify.toml](netlify.toml) configures the build (base `frontend`, `npm run build`), the SPA
+fallback, the security headers and the Gemini proxy as an edge function
+([frontend/netlify/edge-functions/gemini-proxy.js](frontend/netlify/edge-functions/gemini-proxy.js)).
+
+One-time setup in the Netlify UI:
+
+1. **Add new project → Import an existing project → GitHub** and pick this repository. The build
+   settings come from `netlify.toml`; keep `main` as the production branch. On the same screen,
+   use **Add environment variables** to add `GEMINI_API_KEY` before the first deploy.
+2. Or later: **Project configuration → Environment variables → Add a variable**:
+   `GEMINI_API_KEY` with your key, "Contains secret values" checked, and a scope that includes
+   **Functions** (edge functions only see variables with that scope). Then
+   **Deploys → Trigger deploy → Deploy project** once, so the variable is picked up.
+3. After the first deploy, check the deploy log for an automatically added "Angular Runtime"
+   plugin. This app is not server-side rendered and does not need it; if it shows up, remove it
+   under **Project configuration → Build & deploy → Plugins**.
+
+From then on every push to `main` builds and deploys automatically, and pull requests get
+deploy previews. The edge function limits the key's use to 10 requests per IP and domain in a
+fixed 60-second window (Netlify rate limiting, available on the Free plan).
+
+Check the Netlify build locally, from the repository root (the key comes from a git-ignored
+`frontend/.env` file containing `GEMINI_API_KEY=...`):
+
+```powershell
+npx netlify-cli build --offline
+npx netlify-cli serve --offline --port 8888
+```
+
 ## Known limitations
 
 - Feedback is not persisted; only title and abstract survive a reload.
@@ -107,3 +139,5 @@ node smoke-test.mjs http://localhost:8080
 - The key is an environment variable of the app container, so it is visible to anyone who can run
   `podman inspect` on the host (consider `podman secret` for shared hosts).
 - Gemini's own quota errors (HTTP 429) are shown to the user as a "request limit" message.
+- On Netlify a review must finish within about 35 seconds (Netlify cuts edge responses at 40 s);
+  slower answers are shown as a timeout error.

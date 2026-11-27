@@ -1,0 +1,41 @@
+# Netlify: every push to the production branch builds and deploys the app; pull requests get
+# deploy previews. Set GEMINI_API_KEY in the Netlify UI (Project configuration > Environment
+# variables, scope "Functions"); it is used only by the edge function, never sent to browsers.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  # Paths below are relative to the base directory.
+  publish = "dist/academic-abstrac-assistant/browser"
+  edge_functions = "netlify/edge-functions"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# /api/gemini/* is handled by the edge function (it runs before these rules and always
+# answers). Any other API path must not fall through to the app.
+[[redirects]]
+  from = "/api/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+# Single-page app: unknown paths load index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Same security headers as the nginx deployment (frontend/nginx/default.conf.template).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+# Caching: Netlify's default (revalidate with ETag, cache purged on every deploy) is kept.

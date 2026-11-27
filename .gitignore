@@ -13,3 +13,6 @@ npm-debug.log*
 
 # Requirements (contain secrets)
 /requirements/
+
+# Local Netlify folder
+.netlify
