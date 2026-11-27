@@ -10,7 +10,7 @@ import { parseFeedback } from '../review/feedback-parser';
 import { buildPrompt } from '../review/prompt';
 import { CriterionFeedback, ParsedFeedback, Rating } from '../review/review.models';
 import { countWords } from '../review/word-count';
-import { DRAFT_STORAGE, loadDraft, saveDraft } from './draft-storage';
+import { DRAFT_STORAGE, loadDraft, normalizeTitle, saveDraft } from './draft-storage';
 
 export const DEFAULT_TITLE = 'Untitled abstract';
 
@@ -96,7 +96,7 @@ export class AbstractStore {
   }
 
   setTitle(title: string): void {
-    this._title.set(title.trim());
+    this._title.set(normalizeTitle(title));
   }
 
   setAbstract(text: string): void {
@@ -128,6 +128,14 @@ export class AbstractStore {
           },
           error: (err: unknown) => {
             if (id === this.requestId) this.fail(err);
+          },
+          complete: () => {
+            // Completed without a value: never leave the UI stuck in "loading".
+            if (id === this.requestId && this._request().status === 'loading') {
+              this.fail(
+                new GeminiError('empty', 'Gemini returned an empty answer. Please try again.'),
+              );
+            }
           },
         });
     } catch (err) {

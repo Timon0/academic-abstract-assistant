@@ -1,0 +1,24 @@
+<header class="header">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><app-icon name="sparkle" [size]="18" /></span>
+    <h1 class="brand-name">ThesisCheck</h1>
+  </div>
+
+  <app-title-editor class="title" />
+
+  <div class="actions">
+    <label class="visually-hidden" for="discipline">Discipline</label>
+    <select id="discipline" class="discipline" name="discipline">
+      @for (option of disciplines; track option.value) {
+        <option
+          [value]="option.value"
+          [disabled]="!option.available"
+          [selected]="option.value === defaultDiscipline"
+        >
+          {{ option.available ? option.label : option.label + ' (In progress)' }}
+        </option>
+      }
+    </select>
+    <ng-content select="[headerActions]" />
+  </div>
+</header>

@@ -162,7 +162,7 @@ fixes → tick here → commit.
   ignore stale responses.
   *Tests:* store transitions with a fake `GeminiService`; persistence round-trip; corrupted /
   unavailable localStorage handled.
-- [ ] **M4 — Shell, header and editor panel UI.** Two-column layout; header (logo, inline-editable
+- [x] **M4 — Shell, header and editor panel UI.** Two-column layout; header (logo, inline-editable
   title, discipline `<select>` with disabled options, Export button wired in M6); editor (word
   counter pill turning amber/red above 250/270, textarea, Gemini info strip, saved/last-checked
   footer, primary button with loading state, disabled when empty).

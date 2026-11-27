@@ -8,6 +8,13 @@ export interface Draft {
 
 export const DRAFT_STORAGE_KEY = 'thesischeck.draft.v1';
 
+export const TITLE_MAX_LENGTH = 120;
+
+/** Normalizes a title: trimmed and at most TITLE_MAX_LENGTH characters. */
+export function normalizeTitle(title: string): string {
+  return title.trim().slice(0, TITLE_MAX_LENGTH).trim();
+}
+
 /** Web storage used for the draft; `null` when unavailable (private mode, blocked cookies…). */
 export const DRAFT_STORAGE = new InjectionToken<Storage | null>('DRAFT_STORAGE', {
   providedIn: 'root',
@@ -31,7 +38,7 @@ export function loadDraft(storage: Storage | null): Draft {
     if (typeof value !== 'object' || value === null) return EMPTY_DRAFT;
     const { title, abstract } = value as Record<string, unknown>;
     return {
-      title: typeof title === 'string' ? title : '',
+      title: typeof title === 'string' ? normalizeTitle(title) : '',
       abstract: typeof abstract === 'string' ? abstract : '',
     };
   } catch {

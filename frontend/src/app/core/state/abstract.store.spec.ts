@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { GeminiError, GeminiService, UNKNOWN_ERROR_MESSAGE } from '../gemini/gemini.service';
 import { SAMPLE_FEEDBACK, SAMPLE_REJECTION } from '../review/testing/sample-feedback';
 import { AbstractStore, DEFAULT_TITLE } from './abstract.store';
-import { DRAFT_STORAGE, DRAFT_STORAGE_KEY, loadDraft } from './draft-storage';
+import { DRAFT_STORAGE, DRAFT_STORAGE_KEY, loadDraft, TITLE_MAX_LENGTH } from './draft-storage';
 
 class MemoryStorage implements Storage {
   private data = new Map<string, string>();
@@ -64,6 +64,14 @@ describe('AbstractStore', () => {
       store.setTitle('   ');
       expect(store.title()).toBe('');
       expect(store.displayTitle()).toBe(DEFAULT_TITLE);
+    });
+
+    it('clamps long titles, also when loaded from storage', () => {
+      storage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ title: 'x'.repeat(500), abstract: '' }));
+      const store = createStore();
+      expect(store.title()).toHaveLength(TITLE_MAX_LENGTH);
+      store.setTitle('y'.repeat(200));
+      expect(store.title()).toHaveLength(TITLE_MAX_LENGTH);
     });
 
     it('round-trips title and abstract through storage', () => {
@@ -257,6 +265,14 @@ describe('AbstractStore', () => {
 
       expect(store.request()).toMatchObject({ status: 'error', kind: 'unknown' });
       expect(store.canCheck()).toBe(true);
+    });
+
+    it('reports an empty answer when the request completes without a value', () => {
+      generate.mockReturnValue(EMPTY);
+      const store = createStore();
+      store.setAbstract('text');
+      store.check();
+      expect(store.request()).toMatchObject({ status: 'error', kind: 'empty' });
     });
 
     it('unsubscribes a pending request when the store is destroyed', () => {

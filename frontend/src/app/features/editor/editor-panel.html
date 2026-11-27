@@ -1,0 +1,80 @@
+<div class="panel">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Your work</p>
+      <h2 class="heading">Abstract</h2>
+    </div>
+    <p
+      id="abstract-count"
+      class="counter"
+      [class.counter--warn]="lengthState() === 'warn'"
+      [class.counter--over]="lengthState() === 'over'"
+      data-testid="word-count"
+    >
+      <strong>{{ store.wordCount() }}</strong> / {{ wordLimit }} words
+      @if (lengthState() === 'warn') {
+        <span class="visually-hidden">(over the {{ wordLimit }}-word target)</span>
+      } @else if (lengthState() === 'over') {
+        <span class="visually-hidden">(over the {{ wordLimitHard }}-word limit)</span>
+      }
+    </p>
+  </div>
+
+  <label class="visually-hidden" for="abstract-input">Abstract text</label>
+  <textarea
+    id="abstract-input"
+    class="input"
+    placeholder="Paste or write your abstract here…"
+    spellcheck="true"
+    aria-describedby="abstract-count abstract-info"
+    [value]="store.abstract()"
+    (input)="onInput($event)"
+    (keydown.control.enter)="check()"
+    (keydown.meta.enter)="check()"
+  ></textarea>
+
+  <p id="abstract-info" class="info">
+    <app-icon name="sparkle" [size]="14" />
+    Your writing is being evaluated by Google Gemini.
+  </p>
+
+  <div class="foot">
+    <div class="status">
+      @if (store.saveStatus() === 'saved') {
+        <span class="status-icon"><app-icon name="check" [size]="14" /></span>
+        <div>
+          <p class="status-title">Saved</p>
+          <p class="status-sub">{{ lastChecked() }}</p>
+        </div>
+      } @else {
+        <span class="status-icon status-icon--warn"><app-icon name="alert" [size]="14" /></span>
+        <div>
+          <p class="status-title" [title]="notSavedReason">
+            Not saved<span class="visually-hidden">: {{ notSavedReason }}</span>
+          </p>
+          <p class="status-sub">{{ lastChecked() }}</p>
+        </div>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="check"
+      [disabled]="store.wordCount() === 0"
+      [attr.aria-disabled]="store.isLoading() || null"
+      [attr.aria-busy]="store.isLoading() || null"
+      (click)="check()"
+    >
+      @if (store.isLoading()) {
+        <span class="spinner" aria-hidden="true"></span>
+        Reviewing abstract…
+      } @else {
+        <app-icon name="sparkle" />
+        Check my abstract
+        <app-icon name="arrowRight" />
+      }
+    </button>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-testid="announcer">{{ announcement() }}</p>
+</div>
