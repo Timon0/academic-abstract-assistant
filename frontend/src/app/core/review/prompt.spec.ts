@@ -1,4 +1,4 @@
-import { buildPrompt, PROMPT_TEMPLATE } from './prompt';
+import { buildPrompt, PROMPT_TEMPLATE, WORD_LIMIT, WORD_LIMIT_HARD } from './prompt';
 
 describe('buildPrompt', () => {
   it('contains both placeholders exactly once in the template', () => {
@@ -31,5 +31,12 @@ describe('buildPrompt', () => {
     const prompt = buildPrompt('x');
     const expected = PROMPT_TEMPLATE.replace('{word_count}', '1').replace('{abstract}', 'x');
     expect(prompt).toBe(expected);
+  });
+});
+
+describe('word limits', () => {
+  it('match the thresholds written in the prompt', () => {
+    expect(PROMPT_TEMPLATE).toContain(`${WORD_LIMIT} words or fewer: Met`);
+    expect(PROMPT_TEMPLATE).toContain(`More than ${WORD_LIMIT_HARD} words: Not met`);
   });
 });

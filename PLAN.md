@@ -111,14 +111,17 @@ type ParsedFeedback =
   | { kind: 'rejected'; message: string }   // "I can only give feedback on an abstract"
   | { kind: 'unparsed'; raw: string };      // fallback: show raw text, never crash
 
-type ReviewState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; feedback: ParsedFeedback; checkedAt: Date }
-  | { status: 'error'; error: ReviewError };
+// The request state and the last successful result are kept apart, so a re-check or an
+// error never throws away the feedback that is on screen.
+type RequestState =
+  | { status: 'idle' } | { status: 'loading' } | { status: 'done' }
+  | { status: 'error'; kind: GeminiErrorKind; message: string };
 
-interface ReviewError { kind: 'auth' | 'rate-limit' | 'network' | 'blocked' | 'empty'
-                             | 'unknown'; message: string; }
+interface ReviewResult { feedback: ParsedFeedback; checkedAt: Date; checkedText: string; }
+// isOutdated = checkedText !== current abstract (shown as a hint in the UI)
+
+type GeminiErrorKind = 'auth' | 'rate-limit' | 'network' | 'timeout' | 'server'
+                     | 'blocked' | 'empty' | 'unknown';
 
 interface Draft { title: string; abstract: string; }   // persisted in localStorage
 ```
@@ -153,8 +156,8 @@ fixes → tick here → commit.
   empty).
   *Tests:* `HttpTestingController` for URL/body and each error path; proxy config unit test
   (header set from env, path rewrite).
-- [ ] **M3 — State store & persistence.** `AbstractStore` (signals + `computed`): title, abstract,
-  word count, discipline, review state, active rating filter, `lastCheckedAt`; save of title +
+- [x] **M3 — State store & persistence.** `AbstractStore` (signals + `computed`): title, abstract,
+  word count, request state + last result (with outdated flag), active rating filter, `lastCheckedAt`; save of title +
   abstract to localStorage with "Saved" indicator; guard against double submit and empty abstract;
   ignore stale responses.
   *Tests:* store transitions with a fake `GeminiService`; persistence round-trip; corrupted /

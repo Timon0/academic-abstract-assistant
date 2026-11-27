@@ -62,3 +62,7 @@ export function buildPrompt(abstract: string): string {
   };
   return PROMPT_TEMPLATE.replace(/\{(word_count|abstract)\}/g, (_, key: string) => values[key]);
 }
+
+/** Length thresholds stated in PROMPT_TEMPLATE (kept in sync by a unit test). */
+export const WORD_LIMIT = 250;
+export const WORD_LIMIT_HARD = 270;
