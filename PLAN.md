@@ -146,7 +146,7 @@ fixes → tick here → commit.
   *Tests:* word counting edge cases; placeholders replaced exactly once and an abstract containing
   `{word_count}` not re-substituted; parser on well-formed, markdown-decorated, missing-section,
   "none" lines, rejection reply, garbage; score math.
-- [ ] **M2 — Dev proxy & Gemini client.** `proxy.conf.mjs` (header injection, warns when
+- [x] **M2 — Dev proxy & Gemini client.** `proxy.conf.mjs` (header injection, warns when
   `GEMINI_API_KEY` unset); `GeminiService` with `HttpClient` (`withFetch()`) posting to
   `/api/gemini/v1beta/models/gemini-3.5-flash-lite:generateContent`, text extraction from
   `candidates[0].content.parts[].text`, error mapping (400/401/403, 429, network, safety block,
