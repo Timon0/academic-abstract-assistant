@@ -173,7 +173,7 @@ fixes → tick here → commit.
   accordion with numbered criteria, rating badges, expanded content (comment, or Expected/Current
   + "Suggested next step"); ARIA (`aria-expanded`, `aria-pressed`).
   *Tests:* component tests per state; filter toggling and renumbering; accordion expand/collapse.
-- [ ] **M6 — Export.** Export downloads a Markdown report (title, abstract, word count, score,
+- [x] **M6 — Export.** Export downloads a Markdown report (title, abstract, word count, score,
   criteria) — disabled until there is a review.
   *Tests:* markdown builder unit tests; component test that export triggers a download.
 - [ ] **M7 — Playwright end-to-end.** `@playwright/test`, dev server via `webServer`, Gemini

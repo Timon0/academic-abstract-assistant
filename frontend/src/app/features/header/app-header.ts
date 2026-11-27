@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Icon } from '../../shared/icon';
+import { ExportButton } from './export-button';
 import { TitleEditor } from './title-editor';
 
 export interface DisciplineOption {
@@ -21,7 +22,7 @@ export const DISCIPLINES: readonly DisciplineOption[] = [
 
 @Component({
   selector: 'app-header',
-  imports: [Icon, TitleEditor],
+  imports: [ExportButton, Icon, TitleEditor],
   templateUrl: './app-header.html',
   styleUrl: './app-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,4 +30,6 @@ export const DISCIPLINES: readonly DisciplineOption[] = [
 export class AppHeader {
   protected readonly disciplines = DISCIPLINES;
   protected readonly defaultDiscipline = DEFAULT_DISCIPLINE;
+  protected readonly defaultDisciplineLabel =
+    DISCIPLINES.find((d) => d.value === DEFAULT_DISCIPLINE)?.label ?? '';
 }
