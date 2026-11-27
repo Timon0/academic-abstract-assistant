@@ -1,24 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
-import { GeminiError, GeminiService } from '../../core/gemini/gemini.service';
+import { GeminiError } from '../../core/gemini/gemini.service';
 import { SAMPLE_FEEDBACK, SAMPLE_REJECTION } from '../../core/review/testing/sample-feedback';
 import { AbstractStore } from '../../core/state/abstract.store';
-import { DRAFT_STORAGE } from '../../core/state/draft-storage';
 import { FeedbackPanel } from './feedback-panel';
+import {
+  createGenerateMock,
+  provideTestStore,
+  GenerateMock,
+} from '../../core/testing/test-providers';
 
 describe('FeedbackPanel', () => {
-  let generate: ReturnType<typeof vi.fn<(prompt: string) => Observable<string>>>;
+  let generate: GenerateMock;
   let fixture: ComponentFixture<FeedbackPanel>;
   let store: AbstractStore;
   let el: HTMLElement;
 
   beforeEach(async () => {
-    generate = vi.fn<(prompt: string) => Observable<string>>(() => of(SAMPLE_FEEDBACK));
+    generate = createGenerateMock();
     TestBed.configureTestingModule({
-      providers: [
-        { provide: DRAFT_STORAGE, useValue: null },
-        { provide: GeminiService, useValue: { generate } },
-      ],
+      providers: [...provideTestStore(generate, null)],
     });
     fixture = TestBed.createComponent(FeedbackPanel);
     store = TestBed.inject(AbstractStore);

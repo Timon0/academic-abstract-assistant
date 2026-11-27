@@ -6,7 +6,7 @@ import { catchError, map, Observable, throwError, timeout, TimeoutError } from '
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 /** Same-origin path; the dev proxy / nginx forwards it to Google and adds the API key. */
-export const GEMINI_API_BASE = '/api/gemini';
+const GEMINI_API_BASE = '/api/gemini';
 
 export const GEMINI_TIMEOUT_MS = 60_000;
 

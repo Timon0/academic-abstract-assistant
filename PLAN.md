@@ -62,11 +62,13 @@ academic-abstract-assistant/
 ├── deployment/
 │   ├── compose.yaml              # caddy + app; GEMINI_API_KEY passed from host env
 │   ├── Caddyfile                 # :80 { reverse_proxy app:8080 }
+│   ├── smoke-test.mjs            # HTTP checks against a running deployment
 │   └── .env.example              # GEMINI_API_KEY= (no real value)
 └── frontend/
     ├── Containerfile             # multi-stage: node build -> nginx
-    ├── nginx/default.conf.template
-    ├── proxy.conf.mjs            # dev proxy for /api/gemini
+    ├── nginx/default.conf.template   # app + Gemini proxy (key injected at start)
+    ├── nginx/05-require-api-key.sh   # refuses to start without a valid key
+    ├── proxy.conf.mjs (+ .test.mjs)  # dev proxy for /api/gemini
     ├── playwright.config.ts
     ├── e2e/abstract-check.spec.ts
     └── src/app/
@@ -76,13 +78,18 @@ academic-abstract-assistant/
         │   ├── review/prompt.ts                # PROMPT_TEMPLATE (verbatim) + buildPrompt()
         │   ├── review/word-count.ts
         │   ├── review/feedback-parser.ts       # text -> ParsedFeedback
-        │   ├── review/review.models.ts
-        │   ├── export/export-markdown.ts
-        │   └── state/abstract.store.ts         # signal store: draft, review state, filter, storage
+        │   ├── review/review.models.ts         # types, CRITERIA, RATING_LABELS
+        │   ├── review/testing/sample-feedback.ts   # fixture (unit + e2e tests)
+        │   ├── export/export-markdown.ts       # Markdown report builder
+        │   ├── export/file-download.service.ts
+        │   ├── state/abstract.store.ts         # signal store: draft, request, result, filter
+        │   ├── state/draft-storage.ts          # localStorage load/save
+        │   └── testing/test-providers.ts       # shared test helpers (not in the app build)
+        ├── shared/                             # icon, relative-time
         └── features/
-            ├── header/                         # logo, title editor, discipline select, export
+            ├── header/                         # app-header, title-editor, export-button
             ├── editor/                         # word counter, textarea, status footer, button
-            └── feedback/                       # score ring, tiles, criterion accordion, states
+            └── feedback/                       # feedback-panel, score-ring, criterion-item
 ```
 
 `core/review/*` and `core/export/*` are pure function modules (no Angular), easy to unit-test.
@@ -159,7 +166,7 @@ fixes → tick here → commit.
 - [x] **M3 — State store & persistence.** `AbstractStore` (signals + `computed`): title, abstract,
   word count, request state + last result (with outdated flag), active rating filter, `lastCheckedAt`; save of title +
   abstract to localStorage with "Saved" indicator; guard against double submit and empty abstract;
-  ignore stale responses.
+  only one request in flight (so no stale responses); feedback remembers the text it reviewed.
   *Tests:* store transitions with a fake `GeminiService`; persistence round-trip; corrupted /
   unavailable localStorage handled.
 - [x] **M4 — Shell, header and editor panel UI.** Two-column layout; header (logo, inline-editable

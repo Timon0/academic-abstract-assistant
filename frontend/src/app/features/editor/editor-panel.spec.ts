@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, Subject } from 'rxjs';
-import { GeminiService } from '../../core/gemini/gemini.service';
+import { Subject } from 'rxjs';
 import { SAMPLE_FEEDBACK } from '../../core/review/testing/sample-feedback';
 import { AbstractStore } from '../../core/state/abstract.store';
-import { DRAFT_STORAGE } from '../../core/state/draft-storage';
 import { EditorPanel } from './editor-panel';
+import {
+  createGenerateMock,
+  provideTestStore,
+  GenerateMock,
+} from '../../core/testing/test-providers';
 
 describe('EditorPanel', () => {
-  let generate: ReturnType<typeof vi.fn<(prompt: string) => Observable<string>>>;
+  let generate: GenerateMock;
 
   async function setup(storage: Storage | null = null) {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: DRAFT_STORAGE, useValue: storage },
-        { provide: GeminiService, useValue: { generate } },
-      ],
+      providers: [...provideTestStore(generate, storage)],
     });
     const fixture = TestBed.createComponent(EditorPanel);
     await fixture.whenStable();
@@ -32,7 +32,7 @@ describe('EditorPanel', () => {
   afterEach(() => window.localStorage.clear());
 
   beforeEach(() => {
-    generate = vi.fn<(prompt: string) => Observable<string>>(() => of(SAMPLE_FEEDBACK));
+    generate = createGenerateMock();
   });
 
   it('has a labelled textarea and the Gemini info strip', async () => {

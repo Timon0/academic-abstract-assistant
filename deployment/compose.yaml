@@ -13,6 +13,13 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     expose:
       - "8080"
+    # Declared here (not only in the image): OCI images built by podman drop HEALTHCHECK.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped
 
   caddy:

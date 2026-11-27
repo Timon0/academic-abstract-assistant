@@ -4,11 +4,11 @@
 <div class="panel">
   <div class="head">
     <div>
-      <p class="eyebrow">AI review</p>
-      <h2 class="heading">Feedback</h2>
+      <p class="panel-eyebrow">AI review</p>
+      <h2 class="panel-title">Feedback</h2>
     </div>
-    @if (fb?.kind === 'review') {
-      <app-score-ring [score]="score()" [met]="store.counts().met" [total]="total" />
+    @if (fb && fb.kind === 'review') {
+      <app-score-ring [score]="fb.score" [met]="store.counts().met" [total]="total" />
     }
   </div>
 

@@ -1,53 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
-import { GeminiError, GeminiService, UNKNOWN_ERROR_MESSAGE } from '../gemini/gemini.service';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { GeminiError, UNKNOWN_ERROR_MESSAGE } from '../gemini/gemini.service';
 import { SAMPLE_FEEDBACK, SAMPLE_REJECTION } from '../review/testing/sample-feedback';
 import { AbstractStore, DEFAULT_TITLE } from './abstract.store';
 import { DRAFT_STORAGE, DRAFT_STORAGE_KEY, loadDraft, TITLE_MAX_LENGTH } from './draft-storage';
-
-class MemoryStorage implements Storage {
-  private data = new Map<string, string>();
-  failWrites = false;
-  writes = 0;
-  get length() {
-    return this.data.size;
-  }
-  clear() {
-    this.data.clear();
-  }
-  getItem(key: string) {
-    return this.data.get(key) ?? null;
-  }
-  key(index: number) {
-    return [...this.data.keys()][index] ?? null;
-  }
-  removeItem(key: string) {
-    this.data.delete(key);
-  }
-  setItem(key: string, value: string) {
-    if (this.failWrites) throw new DOMException('full', 'QuotaExceededError');
-    this.writes++;
-    this.data.set(key, value);
-  }
-}
+import {
+  createGenerateMock,
+  provideTestStore,
+  GenerateMock,
+  MemoryStorage,
+} from '../testing/test-providers';
 
 describe('AbstractStore', () => {
   let storage: MemoryStorage;
-  let generate: ReturnType<typeof vi.fn<(prompt: string) => Observable<string>>>;
+  let generate: GenerateMock;
 
   function createStore(storageOverride: Storage | null = storage): AbstractStore {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: DRAFT_STORAGE, useValue: storageOverride },
-        { provide: GeminiService, useValue: { generate } },
-      ],
+      providers: [...provideTestStore(generate, storageOverride)],
     });
     return TestBed.inject(AbstractStore);
   }
 
   beforeEach(() => {
     storage = new MemoryStorage();
-    generate = vi.fn<(prompt: string) => Observable<string>>(() => of(SAMPLE_FEEDBACK));
+    generate = createGenerateMock();
   });
 
   describe('draft', () => {

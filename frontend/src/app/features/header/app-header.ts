@@ -3,13 +3,13 @@ import { Icon } from '../../shared/icon';
 import { ExportButton } from './export-button';
 import { TitleEditor } from './title-editor';
 
-export interface DisciplineOption {
+interface DisciplineOption {
   readonly value: string;
   readonly label: string;
   readonly available: boolean;
 }
 
-export const DEFAULT_DISCIPLINE = 'hci-cs';
+const DEFAULT_DISCIPLINE = 'hci-cs';
 
 /** Only HCI is supported; the others are shown as upcoming (disabled). */
 export const DISCIPLINES: readonly DisciplineOption[] = [
@@ -30,6 +30,8 @@ export const DISCIPLINES: readonly DisciplineOption[] = [
 export class AppHeader {
   protected readonly disciplines = DISCIPLINES;
   protected readonly defaultDiscipline = DEFAULT_DISCIPLINE;
+  // Only HCI is enabled, so the select is not bound to state yet; bind it (and pass the
+  // selected label to the export) once more disciplines become available.
   protected readonly defaultDisciplineLabel =
     DISCIPLINES.find((d) => d.value === DEFAULT_DISCIPLINE)?.label ?? '';
 }

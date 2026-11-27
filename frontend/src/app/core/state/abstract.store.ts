@@ -29,7 +29,7 @@ export interface ReviewResult {
   readonly checkedText: string;
 }
 
-export type SaveStatus = 'saved' | 'failed';
+type SaveStatus = 'saved' | 'failed';
 
 /** Application state: the draft (persisted), the review request and the feedback filter. */
 @Injectable({ providedIn: 'root' })
@@ -37,7 +37,6 @@ export class AbstractStore {
   private readonly gemini = inject(GeminiService);
   private readonly storage = inject(DRAFT_STORAGE);
   private pending?: Subscription;
-  private requestId = 0;
 
   private readonly initial = loadDraft(this.storage);
   private readonly _title = signal(this.initial.title);
@@ -107,12 +106,13 @@ export class AbstractStore {
     this._filter.update((current) => (current === rating ? null : rating));
   }
 
-  /** Sends the abstract for review. Ignored while a request is running or the text is empty. */
+  /**
+   * Sends the abstract for review. Ignored while a request is running or the text is empty,
+   * so at most one request is in flight and no response can be stale.
+   */
   check(): void {
     if (!this.canCheck()) return;
     const text = this._abstract().trim();
-    const id = ++this.requestId;
-    this.pending?.unsubscribe();
     this._request.set({ status: 'loading' });
 
     try {
@@ -121,17 +121,16 @@ export class AbstractStore {
         .pipe(map(parseFeedback))
         .subscribe({
           next: (feedback) => {
-            if (id !== this.requestId) return;
             this._filter.set(null);
             this._result.set({ feedback, checkedAt: new Date(), checkedText: text });
             this._request.set({ status: 'done' });
           },
           error: (err: unknown) => {
-            if (id === this.requestId) this.fail(err);
+            this.fail(err);
           },
           complete: () => {
             // Completed without a value: never leave the UI stuck in "loading".
-            if (id === this.requestId && this._request().status === 'loading') {
+            if (this._request().status === 'loading') {
               this.fail(
                 new GeminiError('empty', 'Gemini returned an empty answer. Please try again.'),
               );

@@ -1,17 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { GeminiService } from '../../core/gemini/gemini.service';
 import { AbstractStore, DEFAULT_TITLE } from '../../core/state/abstract.store';
-import { DRAFT_STORAGE } from '../../core/state/draft-storage';
 import { AppHeader, DISCIPLINES } from './app-header';
+import { createGenerateMock, provideTestStore } from '../../core/testing/test-providers';
 
 describe('AppHeader', () => {
   async function setup() {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: DRAFT_STORAGE, useValue: null },
-        { provide: GeminiService, useValue: { generate: () => of('') } },
-      ],
+      providers: [...provideTestStore(createGenerateMock(''), null)],
     });
     const fixture = TestBed.createComponent(AppHeader);
     await fixture.whenStable();

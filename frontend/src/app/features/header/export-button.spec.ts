@@ -1,23 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { FileDownloadService } from '../../core/export/file-download.service';
-import { GeminiService } from '../../core/gemini/gemini.service';
-import { SAMPLE_FEEDBACK, SAMPLE_REJECTION } from '../../core/review/testing/sample-feedback';
+import { SAMPLE_REJECTION } from '../../core/review/testing/sample-feedback';
 import { AbstractStore } from '../../core/state/abstract.store';
-import { DRAFT_STORAGE } from '../../core/state/draft-storage';
 import { ExportButton } from './export-button';
+import {
+  createGenerateMock,
+  provideTestStore,
+  GenerateMock,
+} from '../../core/testing/test-providers';
 
 describe('ExportButton', () => {
   const downloadText = vi.fn();
-  let generate: ReturnType<typeof vi.fn<(prompt: string) => Observable<string>>>;
+  let generate: GenerateMock;
 
   async function setup() {
     downloadText.mockReset();
-    generate = vi.fn<(prompt: string) => Observable<string>>(() => of(SAMPLE_FEEDBACK));
+    generate = createGenerateMock();
     TestBed.configureTestingModule({
       providers: [
-        { provide: DRAFT_STORAGE, useValue: null },
-        { provide: GeminiService, useValue: { generate } },
+        ...provideTestStore(generate, null),
         { provide: FileDownloadService, useValue: { downloadText } },
       ],
     });

@@ -11,7 +11,7 @@ const ICONS = {
     'M12 8v5M12 16.5v.5M10.3 3.9 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
 } as const;
 
-export type IconName = keyof typeof ICONS;
+type IconName = keyof typeof ICONS;
 
 /** Decorative stroke icon; always hidden from assistive technology. */
 @Component({

@@ -49,6 +49,7 @@ npm test              # unit/component tests (Vitest) + proxy config tests (node
 npm run lint          # angular-eslint
 npm run typecheck     # app, specs and e2e
 npm run format:check  # Prettier
+npm run test:coverage # unit tests with coverage report (frontend/coverage/)
 ```
 
 End-to-end tests (Playwright; Gemini is mocked, so no key is needed):
@@ -86,6 +87,12 @@ HSTS header there.
 ```powershell
 podman compose logs -f    # logs
 podman compose down       # stop
+```
+
+Check a running deployment (app served, Gemini proxy rules, rate limit):
+
+```powershell
+node smoke-test.mjs http://localhost:8080
 ```
 
 ## Known limitations

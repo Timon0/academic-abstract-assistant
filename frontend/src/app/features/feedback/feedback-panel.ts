@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal } from '@angular/core';
 import {
   CRITERIA,
   CriterionFeedback,
@@ -33,10 +33,6 @@ export class FeedbackPanel {
   protected readonly tiles = TILE_ORDER.map((rating) => ({ rating, label: RATING_LABELS[rating] }));
 
   protected readonly feedback = this.store.feedback;
-  protected readonly score = computed(() => {
-    const feedback = this.feedback();
-    return feedback?.kind === 'review' ? feedback.score : 0;
-  });
 
   /** Expanded rows; reset to the default whenever a new review arrives. */
   protected readonly expanded = linkedSignal(() => defaultExpanded(this.store.criteria()));
