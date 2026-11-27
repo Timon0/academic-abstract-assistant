@@ -137,7 +137,7 @@ lines fill in ratings for criteria whose section is missing. Short answers witho
 Each milestone ends with: tests + lint + type-check green → independent review subagent →
 fixes → tick here → commit.
 
-- [ ] **M0 — Tooling & clean scaffold.** Remove Angular placeholder template; add `angular-eslint`
+- [x] **M0 — Tooling & clean scaffold.** Remove Angular placeholder template; add `angular-eslint`
   (`npm run lint`), `typecheck` script, `format:check`; global design tokens (colors, font,
   spacing) in `styles.scss`.
   *Tests:* `app.spec.ts` smoke test (app renders).
@@ -210,4 +210,4 @@ fixes → tick here → commit.
 - Export = Markdown file download (behaviour unspecified in the requirements).
 - Only title + abstract are persisted (not feedback); "Last checked" is per session.
 - No automatic retries; HTTP 429 shows a clear message.
-- Font "DM Sans" (Google Fonts); green accent `#1f6f43`; panels stack below ~900 px.
+- Font "DM Sans" (Google Fonts); green accent `#1f6f45`; panels stack below ~900 px.

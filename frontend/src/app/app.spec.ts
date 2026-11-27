@@ -2,24 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('renders the application shell with brand name', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain(
-      'Hello, academic-abstrac-assistant',
-    );
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.brand')?.textContent).toContain('ThesisCheck');
+    expect(el.querySelector('[aria-label="Your work"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="AI review"]')).not.toBeNull();
   });
 });
