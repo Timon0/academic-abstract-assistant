@@ -141,7 +141,7 @@ fixes → tick here → commit.
   (`npm run lint`), `typecheck` script, `format:check`; global design tokens (colors, font,
   spacing) in `styles.scss`.
   *Tests:* `app.spec.ts` smoke test (app renders).
-- [ ] **M1 — Review domain core (pure TS).** `PROMPT_TEMPLATE` (verbatim from the PDF),
+- [x] **M1 — Review domain core (pure TS).** `PROMPT_TEMPLATE` (verbatim from the PDF),
   `countWords`, `buildPrompt`, `parseFeedback`, `computeScore`, models.
   *Tests:* word counting edge cases; placeholders replaced exactly once and an abstract containing
   `{word_count}` not re-substituted; parser on well-formed, markdown-decorated, missing-section,
@@ -203,7 +203,8 @@ fixes → tick here → commit.
 
 **Assumptions:**
 - `run_test.py` in the requirements refers to `requirements/prompt_call.py`.
-- Word count = whitespace-separated tokens, identical to Python's `str.split()`.
+- Word count = whitespace-separated tokens, identical to Python's `str.split()`; the abstract is trimmed before it is put into the prompt.
+- The Length rating is taken from the model as the prompt instructs (not overridden in code).
 - UI labels: Met → "Met", Almost met → "Almost there", Not met → "Needs work".
 - Expanded non-Met item: "Current" as body, "Expected" as secondary text, "Next step" in the
   call-out. Met item: the one-line comment only.
