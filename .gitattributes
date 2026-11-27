@@ -1,0 +1,6 @@
+# Files used inside Linux containers must keep LF line endings.
+*.sh text eol=lf
+*.template text eol=lf
+Containerfile text eol=lf
+Caddyfile text eol=lf
+.containerignore text eol=lf

@@ -1,0 +1,10 @@
+# Public entry point: forwards every request to the app container (nginx).
+#
+# For HTTPS, replace ":80" with your domain (e.g. "thesischeck.example.org"), publish ports
+# 80 and 443 in compose.yaml and uncomment the HSTS header. Caddy then obtains certificates.
+:80 {
+	encode zstd gzip
+	header -Server
+	# header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:8080
+}

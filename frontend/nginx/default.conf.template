@@ -1,0 +1,97 @@
+# Rendered at container start by the nginx image (envsubst, restricted to the variables listed
+# in NGINX_ENVSUBST_FILTER, see Containerfile). Mirrors proxy.conf.mjs (dev proxy): the browser
+# calls /api/gemini/..., nginx adds the API key, the key never reaches the browser.
+
+# A request is cross-site when Origin is set and does not match the Host it was sent to.
+map "$http_origin|$http_host" $foreign_origin {
+    default 1;
+    "~^\|" 0;
+    "~^https?://([^|/]+)\|\1$" 0;
+}
+
+# Caddy sets X-Forwarded-For to the client address; only Caddy can reach this container.
+limit_req_zone $http_x_forwarded_for zone=gemini:1m rate=10r/m;
+limit_req_status 429;
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+
+    # Re-resolve Google's address instead of pinning it at startup.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=300s ipv6=off;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    # The only upstream call the app makes: same-origin JSON POST to generateContent,
+    # exactly this URI (no query string, no encoded variants).
+    location = /api/gemini/v1beta/models/gemini-3.5-flash-lite:generateContent {
+        if ($request_uri != "/api/gemini/v1beta/models/gemini-3.5-flash-lite:generateContent") { return 404; }
+        if ($request_method != POST) { return 404; }
+        if ($http_sec_fetch_site ~* "^(cross-site|same-site)$") { return 404; }
+        if ($foreign_origin) { return 404; }
+        if ($http_content_type !~* "^application/json") { return 404; }
+        if ($http_expect) { return 404; }
+
+        limit_req zone=gemini burst=5 nodelay;
+        client_max_body_size 64k;
+
+        # A variable target makes nginx use the resolver and never append client arguments.
+        set $gemini_upstream https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent;
+        proxy_pass $gemini_upstream;
+        proxy_http_version 1.1;
+        proxy_ssl_server_name on;
+        proxy_ssl_name generativelanguage.googleapis.com;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_read_timeout 90s;
+
+        proxy_set_header Host generativelanguage.googleapis.com;
+        proxy_set_header x-goog-api-key "${GEMINI_API_KEY}";
+        # Browser and proxy headers that must not travel to Google (empty value = not sent).
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header Origin "";
+        proxy_set_header Referer "";
+        proxy_set_header X-HTTP-Method-Override "";
+        proxy_set_header X-Goog-User-Project "";
+        proxy_set_header X-Goog-Api-Client "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header X-Forwarded-Proto "";
+        proxy_set_header X-Real-IP "";
+        proxy_set_header Via "";
+
+        proxy_hide_header Access-Control-Allow-Origin;
+        proxy_hide_header Access-Control-Allow-Credentials;
+    }
+
+    location /api/ {
+        return 404;
+    }
+
+    location = /healthz {
+        access_log off;
+        return 204;
+    }
+
+    # Hashed build output (main-XXXX.js, styles-XXXX.css) can be cached forever;
+    # everything else, including index.html, is revalidated.
+    location ~* "-[A-Z0-9]{8}\.(?:js|css|woff2?)$" {
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    location / {
+        expires -1;
+        try_files $uri $uri/ /index.html;
+    }
+}

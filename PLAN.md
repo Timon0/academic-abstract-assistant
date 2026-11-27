@@ -180,7 +180,7 @@ fixes → tick here → commit.
   intercepted with `page.route('**/api/gemini/**')` returning a sample answer → asserts tiles,
   filter, accordion, persistence after reload, error path. Optional live test runs only when
   `GEMINI_LIVE=1`.
-- [ ] **M8 — Deployment.** `frontend/Containerfile` (node build → nginx), nginx template (SPA
+- [x] **M8 — Deployment.** `frontend/Containerfile` (node build → nginx), nginx template (SPA
   fallback, `/api/gemini/` proxy with key header, `resolver`/SNI for TLS upstream),
   `deployment/compose.yaml`, `Caddyfile`, `.env.example`, README.
   *Tests:* `podman compose up --build`, curl through Caddy, Playwright suite against
